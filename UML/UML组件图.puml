@@ -1,0 +1,17 @@
+@startuml
+skinparam componentStyle rectangle
+component "Web UI" as UI
+component "用户与权限模块" as Auth
+component "商品管理模块" as Product
+component "商品查询模块" as Search
+component "预约与交易模块" as Trade
+component "审核与举报模块" as Review
+component "统计与日志模块" as Audit
+component "数据访问层" as Repo
+database "二手交易数据库" as DB
+UI --> Auth; UI --> Product; UI --> Search; UI --> Trade; UI --> Review; UI --> Audit
+Trade --> Product : 状态校验
+Review --> Product : 审核/下架
+Auth --> Repo; Product --> Repo; Search --> Repo; Trade --> Repo; Review --> Repo; Audit --> Repo
+Repo --> DB
+@enduml

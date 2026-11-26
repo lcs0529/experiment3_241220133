@@ -1,0 +1,28 @@
+@startuml
+actor 买家A; actor 买家B
+participant 预约页面 as UI; participant 预约服务 as RS
+participant 商品数据 as PR; participant 预约数据 as RR; participant 操作日志 as LOG
+par 买家A
+买家A -> UI: 提交预约(requestKey=A-01)
+UI -> RS: reserve(productId, requestKey)
+RS -> PR: 检查状态与版本
+PR --> RS: 已发布, version=7
+RS -> RR: 创建有效预约
+RR --> RS: 成功
+RS -> PR: 更新商品为已预约
+RS -> LOG: 记录成功日志
+RS --> UI: 预约成功
+and 买家B
+买家B -> UI: 提交预约(requestKey=B-01)
+UI -> RS: reserve(productId, requestKey)
+RS -> PR: 重新检查
+PR --> RS: 状态已变化
+RS -> LOG: 记录失败原因
+RS --> UI: 商品已被预约
+end
+买家A -> UI: 重复提交A-01
+UI -> RS: reserve(productId, A-01)
+RS -> RR: 查询幂等结果
+RR --> RS: 返回原成功结果
+RS --> UI: 返回原结果
+@enduml

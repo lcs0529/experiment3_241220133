@@ -1,0 +1,27 @@
+@startuml
+skinparam classAttributeIconSize 0
+class User { - id: Long; - name: String; - role: Role; - status: AccountStatus; + login(); + register() }
+class Product { - id: Long; - title: String; - price: Decimal; - status: ProductStatus; - version: Long; + submitReview(); + changeStatus() }
+class Reservation { - id: Long; - buyerId: Long; - productId: Long; - status: ReservationStatus; - requestKey: String; + cancel() }
+class Trade { - id: Long; - reservationId: Long; - completedAt: DateTime; + confirmComplete() }
+class Report { - id: Long; - reason: String; - status: ReportStatus; + handle() }
+class AuditLog { - operatorId: Long; - action: String; - beforeStatus: String; - afterStatus: String; - result: String }
+class AuthService; class ProductService; class ReviewService; class SearchService; class ReservationService; class StatisticsService
+User "1" -- "0..*" Product : seller
+User "1" -- "0..*" Reservation : buyer
+Product "1" -- "0..*" Reservation : history
+Reservation "1" -- "0..1" Trade
+User "1" -- "0..*" Report : reporter
+Product "1" -- "0..*" Report
+User "1" -- "0..*" AuditLog : operator
+AuthService ..> User
+ProductService ..> Product
+ReviewService ..> Product
+SearchService ..> Product
+ReservationService ..> Reservation
+StatisticsService ..> AuditLog
+note right of Reservation
+{同一商品同时最多一条有效预约}
+{requestKey 用于幂等重试}
+end note
+@enduml
